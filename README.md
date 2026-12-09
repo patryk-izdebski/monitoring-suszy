@@ -3,6 +3,7 @@
 System, który na podstawie zdjęć satelitarnych Sentinel-2 ocenia kondycję upraw i wykrywa suszę rolniczą w gminach. Wyniki trafiają do bazy PostGIS i są pokazywane na interaktywnej mapie z wykresami i raportem PDF dla każdej gminy.
 
 Projekt powstał w ramach pracy inżynierskiej na kierunku Geoinformatyka (Politechnika Krakowska). Obszar badań: powiaty proszowicki i radziejowski, lata 2018–2026.
+![Mapa](docs/mapa.png)
 
 
 
