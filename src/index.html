@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Monitoring suszy</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    #panel { padding: 8px; }
+    #mapa { height: 90vh; }
+  </style>
+</head>
+<body>
+  <div id="panel">
+    Rok: <input id="rok" type="number" value="2022" min="2018" max="2026">
+    Miesiac: <select id ="miesiac">
+    <option value ="4">Kwiecień</option>
+    <option value ="5">Maj</option>
+    <option value ="6">Czerwiec</option>
+    <option value ="7">Lipiec</option>
+    <option value ="8">Sierpień</option>
+    <option value ="9">Wrzesień</option>
+
+  </select>
+    <button onclick="wczytaj()">Pokaż</button>
+  </div>
+  <div id="mapa"></div>
+
+
+  <script>
+
+    const mapa = L.map("mapa").setView([50.2, 20.4], 11);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap"
+    }).addTo(mapa);
+
+    let warstwa = null;
+
+
+     function kolor(vci) {
+  if (vci === null) return "lightgrey";
+  else if (vci < 10) return "#a50026";
+  else if (vci < 20) return "#d7191c";
+  else if (vci < 30) return "#fdae61";
+  else if (vci < 40) return "#fee08b";
+  else return "#1a9641";
+}
+
+
+       async function wczytaj() {
+      const rok = document.getElementById("rok").value;
+      const miesiac = document.getElementById("miesiac").value;
+      const dane = await (await fetch(`/mapa?rok=${rok}&miesiac=${miesiac}`)).json();
+
+      if (warstwa) mapa.removeLayer(warstwa);
+      warstwa = L.geoJSON(dane, {
+        style: f => ({ fillColor: kolor(f.properties.vci), color: "black", weight: 1, fillOpacity: 0.7 }),
+        onEachFeature: (f, l) => l.bindPopup(
+            `<b>${f.properties.nazwa}</b><br>
+            Wskaźnik: ${f.properties.vci ?? "brak danych"}<br>
+            Klasa: ${f.properties.klasa ?? "-"}<br><br>
+            <a href="/raport/${f.properties.teryt}?rok=${rok}&miesiac=${miesiac}">Pobierz raport PDF</a>`)
+      }).addTo(mapa);
+    }
+
+    async function start() {
+      const ost = await (await fetch("/ostatni")).json();
+      document.getElementById("rok").value = ost.rok;
+      document.getElementById("miesiac").value = ost.miesiac;
+      wczytaj();
+    }
+
+    start();
+  </script>
